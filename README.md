@@ -7,7 +7,7 @@ git images in this file was taken from <:https://github.com/sindresorhus/sindres
 
 # Hi, I’m wishwa. 👋  
 <br> 
-👨🏽‍🍳 Vue.Js, Next.Js, Astro, Flutter ||  Django, Laravel, Go <br>📍 magampura, Sri lanka
+👨🏽‍🍳 Next.Js, Vue.Js, Astro, Flutter ||  Django, Laravel, Go <br>📍 magampura, Sri lanka
 <br>
 
 :shipit: [wishwa.dev](https://www.wishwa.dev/)
