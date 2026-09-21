@@ -10,7 +10,7 @@ git images in this file was taken from <:https://github.com/sindresorhus/sindres
 👨🏽‍🍳 Next.Js, Vue.Js, Astro, Flutter ||  Django, Laravel, Go <br>📍 magampura, Sri lanka
 <br>
 
-:shipit: [wishwa.dev](https://www.wishwa.dev/)
+:shipit: [wishwa.dev](https://portfoliov2-git-main-wishwas-projects-0a9f1c89.vercel.app/)
 <br>
 <br>
 
