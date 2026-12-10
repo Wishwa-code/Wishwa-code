@@ -1,0 +1,55 @@
+name: Update profile cards
+
+# Draws the README cards once a day and commits them to this repo,
+# so the profile never depends on a public card server being up.
+on:
+  schedule:
+    - cron: "30 0 * * *" # 00:30 UTC = 06:00 in Sri Lanka
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-cards
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Optional secret STATS_TOKEN (classic PAT, scopes: repo, read:user)
+      # makes the cards count private repos. Without it, public data only.
+      CARD_TOKEN: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Stats card
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: stats
+          options: username=${{ github.repository_owner }}&show_icons=true&include_all_commits=true&count_private=true&theme=transparent&hide_border=true
+          path: profile/stats.svg
+          token: ${{ env.CARD_TOKEN }}
+
+      - name: Top languages card
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: top-langs
+          options: username=${{ github.repository_owner }}&layout=compact&langs_count=8&theme=transparent&hide_border=true&hide=vim script
+          path: profile/top-langs.svg
+          token: ${{ env.CARD_TOKEN }}
+
+      - name: 3D contribution calendar
+        uses: yoshi389111/github-profile-3d-contrib@latest
+        env:
+          GITHUB_TOKEN: ${{ env.CARD_TOKEN }}
+          USERNAME: ${{ github.repository_owner }}
+
+      - name: Commit cards
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add profile profile-3d-contrib
+          git commit -m "Update profile cards" || exit 0
+          git push
