@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="230" viewBox="0 0 1000 230" role="img" aria-label="Hi, I'm Wishwa. I'm from down south, Sri Lanka. HMU to collaborate on amazing new ideas.">
+  <title>Hi, I'm Wishwa. I'm from down south, Sri Lanka. HMU to collaborate on amazing new ideas.</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1026"/>
+      <stop offset="0.55" stop-color="#1b2550"/>
+      <stop offset="1" stop-color="#5b2a4e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fdba74" stop-opacity="0.75"/>
+      <stop offset="0.45" stop-color="#f97316" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#f97316" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fde68a"/>
+      <stop offset="1" stop-color="#f97316"/>
+    </linearGradient>
+    <clipPath id="card"><rect width="1000" height="230" rx="18"/></clipPath>
+    <clipPath id="sunDisc"><circle cx="820" cy="172" r="62"/></clipPath>
+    <clipPath id="sunTop"><rect x="700" y="0" width="240" height="172"/></clipPath>
+    <clipPath id="type"><rect x="56" y="150" width="0" height="34">
+      <animate attributeName="width" from="0" to="520" begin="0.8s" dur="2.6s" fill="freeze" calcMode="discrete"
+        values="0;26;52;78;104;130;156;182;208;234;260;286;312;338;364;390;416;442;468;494;520" keyTimes="0;0.05;0.1;0.15;0.2;0.25;0.3;0.35;0.4;0.45;0.5;0.55;0.6;0.65;0.7;0.75;0.8;0.85;0.9;0.95;1"/>
+    </rect></clipPath>
+    <style>
+      .t { font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif; }
+      .hi { font-size: 50px; font-weight: 700; fill: #f8fafc; }
+      .sub { font-size: 22px; font-weight: 500; fill: #bfdbfe; }
+      .tag { font-size: 21px; font-weight: 600; fill: #fdba74; }
+      .fade { opacity: 0; animation: fade 0.9s ease-out forwards; }
+      .d1 { animation-delay: 0.1s; } .d2 { animation-delay: 0.45s; }
+      @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+      .hand { transform-box: fill-box; transform-origin: 70% 80%; animation: wave 2.4s ease-in-out 1s infinite; }
+      @keyframes wave { 0%,60%,100% { transform: rotate(0); } 10%,30% { transform: rotate(16deg); } 20%,40% { transform: rotate(-8deg); } }
+      .w1 { animation: drift 9s linear infinite; }
+      .w2 { animation: drift 14s linear infinite reverse; }
+      .w3 { animation: drift 20s linear infinite; }
+      @keyframes drift { from { transform: translateX(0); } to { transform: translateX(-200px); } }
+      .star { animation: twinkle 3s ease-in-out infinite; }
+      @keyframes twinkle { 50% { opacity: 0.2; } }
+    </style>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <rect width="1000" height="230" fill="url(#sky)"/>
+
+    <!-- stars -->
+    <g fill="#e2e8f0">
+      <circle class="star" cx="610" cy="34" r="1.4"/>
+      <circle class="star" cx="690" cy="62" r="1" style="animation-delay:1s"/>
+      <circle class="star" cx="760" cy="24" r="1.6" style="animation-delay:2s"/>
+      <circle class="star" cx="890" cy="46" r="1.2" style="animation-delay:.5s"/>
+      <circle class="star" cx="955" cy="20" r="1" style="animation-delay:1.5s"/>
+      <circle class="star" cx="540" cy="70" r="1" style="animation-delay:2.5s"/>
+    </g>
+
+    <!-- setting sun over the southern sea -->
+    <circle cx="820" cy="168" r="150" fill="url(#glow)"/>
+    <g clip-path="url(#sunTop)">
+      <circle cx="820" cy="172" r="62" fill="url(#sun)"/>
+      <g fill="#1b2550" opacity="0.55" clip-path="url(#sunDisc)">
+        <rect x="740" y="140" width="160" height="4"/>
+        <rect x="740" y="152" width="160" height="5"/>
+        <rect x="740" y="163" width="160" height="6"/>
+      </g>
+    </g>
+
+    <!-- coconut palm silhouette -->
+    <g fill="#0b1026">
+      <path d="M922 230 C 920 190, 914 150, 900 112 L 906 110 C 921 148, 928 190, 932 230 Z"/>
+      <path d="M902 110 C 880 96, 856 98, 838 112 C 860 104, 880 106, 900 116 Z"/>
+      <path d="M902 110 C 884 84, 862 78, 846 82 C 868 86, 886 96, 899 114 Z"/>
+      <path d="M903 110 C 914 84, 934 74, 956 78 C 936 84, 920 96, 907 114 Z"/>
+      <path d="M903 111 C 928 100, 952 104, 970 120 C 948 110, 926 110, 906 116 Z"/>
+      <path d="M903 109 C 902 88, 908 72, 920 62 C 912 78, 910 94, 907 112 Z"/>
+    </g>
+
+    <!-- sea -->
+    <g class="w3"><path fill="#1e3a8a" opacity="0.55" d="M0 182 q50 -10 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 V230 H0 Z"/></g>
+    <g class="w2"><path fill="#1d4ed8" opacity="0.45" d="M0 196 q50 -8 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 V230 H0 Z"/></g>
+    <g class="w1"><path fill="#0b1026" opacity="0.85" d="M0 210 q50 -7 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 V230 H0 Z"/></g>
+
+    <!-- text -->
+    <g class="t">
+      <g class="fade">
+        <text class="hi" x="56" y="84">Hi, I’m Wishwa</text>
+        <text class="hand" x="418" y="82" font-size="44">👋</text>
+      </g>
+      <text class="sub fade d1" x="58" y="124">I’m from down south, Sri Lanka 🌴</text>
+      <g clip-path="url(#type)">
+        <text class="tag" x="58" y="174">HMU to collaborate on amazing new ideas ✨</text>
+      </g>
+    </g>
+  </g>
+</svg>
