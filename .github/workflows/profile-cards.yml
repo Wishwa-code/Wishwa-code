@@ -2,6 +2,7 @@ name: Update profile cards
 
 # Draws the README cards once a day and commits them to this repo,
 # so the profile never depends on a public card server being up.
+# Actions are pinned to exact commits so a changed release can't run here.
 on:
   schedule:
     - cron: "30 0 * * *" # 00:30 UTC = 06:00 in Sri Lanka
@@ -17,33 +18,34 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      # Optional secret STATS_TOKEN (classic PAT, scopes: repo, read:user)
-      # makes the cards count private repos. Without it, public data only.
-      CARD_TOKEN: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
+      # Optional secret STATS_TOKEN: a fine-grained, read-only token
+      # (Contents: read, Metadata: read) so these two cards count private
+      # repos. Only these two steps receive it. Without it: public data only.
       - name: Stats card
-        uses: stats-organization/github-readme-stats-action@v2
+        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
         with:
           card: stats
           options: username=${{ github.repository_owner }}&show_icons=true&include_all_commits=true&count_private=true&theme=transparent&hide_border=true
           path: profile/stats.svg
-          token: ${{ env.CARD_TOKEN }}
+          token: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Top languages card
-        uses: stats-organization/github-readme-stats-action@v2
+        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
         with:
           card: top-langs
           options: username=${{ github.repository_owner }}&layout=compact&langs_count=8&theme=transparent&hide_border=true&card_width=420&hide=vim script,makefile
           path: profile/top-langs.svg
-          token: ${{ env.CARD_TOKEN }}
+          token: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: 3D contribution calendar
-        uses: yoshi389111/github-profile-3d-contrib@latest
+        uses: yoshi389111/github-profile-3d-contrib@7d95e7d4cdc028dd1e1cbd957d65f35efb12ae39 # v0.9.3
         env:
-          GITHUB_TOKEN: ${{ env.CARD_TOKEN }}
+          # Built-in token only: private contribution counts come from the
+          # profile setting "Include private contributions on my profile".
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USERNAME: ${{ github.repository_owner }}
 
       - name: Commit cards
