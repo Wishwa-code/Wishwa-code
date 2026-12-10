@@ -18,7 +18,7 @@ Cards in profile/ and profile-3d-contrib/ are redrawn daily by .github/workflows
 Next.js, Vue.js, Astro, Flutter || Django, Laravel, Go
 
 <p>
-  <img src="nextjs-original-wordmark.svg" width="44" alt="Next.js" title="Next.js"/>&nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="nextjs-original-wordmark-light.svg"/><img src="nextjs-original-wordmark.svg" width="44" alt="Next.js" title="Next.js"/></picture>&nbsp;
   <img src="react-original.svg" width="44" alt="React" title="React"/>&nbsp;
   <img src="vuejs-original.svg" width="44" alt="Vue.js" title="Vue.js"/>&nbsp;
   <img src="typescript-original.svg" width="44" alt="TypeScript" title="TypeScript"/>&nbsp;
@@ -26,7 +26,7 @@ Next.js, Vue.js, Astro, Flutter || Django, Laravel, Go
   <img src="flutter-original.svg" width="44" alt="Flutter" title="Flutter"/>&nbsp;
   <img src="dart-original.svg" width="44" alt="Dart" title="Dart"/>&nbsp;
   <img src="python-original.svg" width="44" alt="Python" title="Python"/>&nbsp;
-  <img src="django-plain.svg" width="44" alt="Django" title="Django"/>&nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="django-plain-light.svg"/><img src="django-plain.svg" width="44" alt="Django" title="Django"/></picture>&nbsp;
   <img src="laravel-original.svg" width="44" alt="Laravel" title="Laravel"/>&nbsp;
   <img src="php-original.svg" width="44" alt="PHP" title="PHP"/>&nbsp;
   <img src="go-original-wordmark.svg" width="44" alt="Go" title="Go"/>&nbsp;
