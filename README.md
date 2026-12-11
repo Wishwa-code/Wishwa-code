@@ -15,8 +15,6 @@ Cards in profile/ and profile-3d-contrib/ are redrawn daily by .github/workflows
 
 ### 👨🏽‍🍳 What I cook with
 
-Next.js, Vue.js, Astro, Flutter || Django, Laravel, Go
-
 <p>
   <picture><source media="(prefers-color-scheme: dark)" srcset="nextjs-original-wordmark-light.svg"/><img src="nextjs-original-wordmark.svg" width="44" alt="Next.js" title="Next.js"/></picture>&nbsp;
   <img src="react-original.svg" width="44" alt="React" title="React"/>&nbsp;
