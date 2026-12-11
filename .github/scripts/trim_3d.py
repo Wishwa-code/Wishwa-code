@@ -1,16 +1,19 @@
 """Keep only the 3D city from github-profile-3d-contrib's image and add the
-languages I code in: a stacked bar (top right) and a list (bottom left).
+languages I code in: a stacked bar (top right) and a list with each
+language's logo (bottom left).
 
 Languages = every repo I pushed to in the last 12 months, each repo counted
-once and split by its GitHub language sizes. Markup, build files and code
-that tools generate (Flutter's iOS/Android/desktop runners) are left out,
-and Blade templates count as PHP.
+once and split by its GitHub language sizes. Build files and code that tools
+generate (Flutter's iOS/Android/desktop runners) are left out, and Blade
+templates count as PHP. Logos are the devicon files in the repo root,
+embedded in the image because GitHub doesn't load files an SVG points to.
 
 Usage: GITHUB_TOKEN=... python3 trim_3d.py <username> <svg path>
 With a token that can read private repos, they are counted too.
 """
 import collections
 import datetime as dt
+import base64
 import json
 import os
 import sys
@@ -30,13 +33,21 @@ QUERY = """query($login: String!, $cursor: String) { user(login: $login) {
   } } }"""
 
 SKIP = {
-    "HTML", "CSS", "SCSS", "Sass", "Less", "Makefile", "Dockerfile", "Procfile", "Batchfile",
+    "SCSS", "Sass", "Less", "Makefile", "Dockerfile", "Procfile", "Batchfile",
     "Shell", "PowerShell", "Jupyter Notebook", "Cython", "C", "C++", "CMake", "Swift", "Kotlin",
     "Objective-C", "Mako", "Jinja", "Smarty", "Twig", "Handlebars", "EJS", "Vim Script",
     "Vim Snippet", "Lua", "Nix", "HCL", "Roff", "TeX",
 }
 MERGE = {"Blade": "PHP"}
-TOP = 6
+TOP = 10
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+LOGOS = {
+    "TypeScript": "typescript-original.svg", "JavaScript": "javascript-original.svg",
+    "Dart": "dart-original.svg", "PHP": "php-original.svg", "Go": "go-original.svg",
+    "Python": "python-original.svg", "Vue": "vuejs-original.svg", "HTML": "html5-original.svg",
+    "CSS": "css3-original.svg", "Rust": "rust-original.svg", "Java": "java-original.svg",
+    "Kotlin": "kotlin-original.svg", "C": "c-original.svg", "R": "r-original.svg",
+}
 
 
 def gql(token, variables):
@@ -78,7 +89,7 @@ def languages(login, token):
             break
         cursor = page["pageInfo"]["endCursor"]
     whole = sum(share.values()) or 1
-    top = [(n, 100 * v / whole, colour[n]) for n, v in share.most_common(TOP)]
+    top = [(n, 100 * v / whole, colour[n]) for n, v in share.most_common(TOP) if 100 * v / whole >= 0.5]
     other = 100 - sum(p for _, p, _ in top)
     if other >= 0.5:
         top.append(("Other", other, "#8b949e"))
@@ -94,6 +105,19 @@ def text(parent, x, y, s, cls, size, weight="400", anchor="start"):
     t.set("class", cls)
     t.text = s
     return t
+
+
+def logo(parent, name, colour, x, y, size):
+    path = os.path.join(ROOT, LOGOS.get(name, "-"))
+    if os.path.exists(path):
+        data = base64.b64encode(open(path, "rb").read()).decode()
+        el(parent, "image", x=x, y=y, width=size, height=size, href=f"data:image/svg+xml;base64,{data}")
+    elif name == "Liquid":  # no devicon logo: a drop in Liquid's colour
+        s = size / 36
+        el(parent, "path", fill=colour, transform=f"translate({x} {y}) scale({s:.3f})",
+           d="M18 2C18 2 6 16 6 23a12 12 0 0 0 24 0C30 16 18 2 18 2z")
+    else:
+        el(parent, "circle", cx=x + size / 2, cy=y + size / 2, r=size / 3, fill=colour)
 
 
 def rewrite(svg_path, langs):
@@ -116,14 +140,14 @@ def rewrite(svg_path, langs):
         el(bar, "rect", x=f"{x:.1f}", y=y, width=f"{w + 0.5:.1f}", height=18, fill=colour)
         x += w
 
-    # bottom left: the list
+    # bottom left: the list, two columns, logo + name + share
     low = el(root, "g")
-    y = 600
-    for name, pct, colour in langs:
-        el(low, "circle", cx=72, cy=y - 10, r=11, fill=colour)
-        text(low, 96, y, name, "fill-fg", 28, "600")
-        text(low, 380, y, f"{pct:.0f}%", "fill-strong", 28, "700", "end")
-        y += 46
+    per_col = (len(langs) + 1) // 2
+    for i, (name, pct, colour) in enumerate(langs):
+        x, y = 60 + 320 * (i // per_col), 640 + 48 * (i % per_col)
+        logo(low, name, colour, x, y - 29, 36)
+        text(low, x + 50, y, name, "fill-fg", 26, "600")
+        text(low, x + 280, y, f"{pct:.0f}%" if pct >= 1 else "<1%", "fill-strong", 26, "700", "end")
 
     root.set("height", "940")
     root.set("viewBox", "0 0 1280 940")

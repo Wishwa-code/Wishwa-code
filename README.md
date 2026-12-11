@@ -13,34 +13,9 @@ Cards in profile/ and profile-3d-contrib/ are redrawn daily by .github/workflows
   :shipit: <a href="https://portfoliov2-git-main-wishwas-projects-0a9f1c89.vercel.app/"><b>wishwa.dev</b></a>
 </p>
 
-### 👨🏽‍🍳 What I cook with
-
-<p>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="nextjs-original-wordmark-light.svg"/><img src="nextjs-original-wordmark.svg" width="44" alt="Next.js" title="Next.js"/></picture>&nbsp;
-  <img src="react-original.svg" width="44" alt="React" title="React"/>&nbsp;
-  <img src="vuejs-original.svg" width="44" alt="Vue.js" title="Vue.js"/>&nbsp;
-  <img src="typescript-original.svg" width="44" alt="TypeScript" title="TypeScript"/>&nbsp;
-  <img src="tailwindcss-original.svg" width="44" alt="Tailwind CSS" title="Tailwind CSS"/>&nbsp;
-  <img src="flutter-original.svg" width="44" alt="Flutter" title="Flutter"/>&nbsp;
-  <img src="dart-original.svg" width="44" alt="Dart" title="Dart"/>&nbsp;
-  <img src="python-original.svg" width="44" alt="Python" title="Python"/>&nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="django-plain-light.svg"/><img src="django-plain.svg" width="44" alt="Django" title="Django"/></picture>&nbsp;
-  <img src="laravel-original.svg" width="44" alt="Laravel" title="Laravel"/>&nbsp;
-  <img src="php-original.svg" width="44" alt="PHP" title="PHP"/>&nbsp;
-  <img src="go-original-wordmark.svg" width="44" alt="Go" title="Go"/>&nbsp;
-  <img src="postgresql-original.svg" width="44" alt="PostgreSQL" title="PostgreSQL"/>&nbsp;
-  <img src="docker-original.svg" width="44" alt="Docker" title="Docker"/>&nbsp;
-  <img src="linux-original.svg" width="44" alt="Linux" title="Linux"/>&nbsp;
-  <img src="neovim-original.svg" width="44" alt="Neovim" title="Neovim"/>
-</p>
-
-### 📊 What I've been coding
-
 <p align="center">
   <img src="profile/stats.svg" width="60%" alt="GitHub stats: commits, pull requests, issues"/>
 </p>
-
-### 🏙️ My last 12 months on GitHub and what I code in
 
 <p align="center">
   <img src="profile-3d-contrib/profile-3d.svg" width="100%" alt="3D contribution calendar and the languages I code in"/>
