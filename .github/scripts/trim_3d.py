@@ -1,9 +1,15 @@
-"""Keep only the 3D city from github-profile-3d-contrib's image and replace
-the radar chart, language pie and stars/forks line with numbers that matter
-to a client or collaborator: consistency, streaks, busiest day, time zone.
+"""Keep only the 3D city from github-profile-3d-contrib's image and add the
+languages I code in: a stacked bar (top right) and a list (bottom left).
+
+Languages = every repo I pushed to in the last 12 months, each repo counted
+once and split by its GitHub language sizes. Markup, build files and code
+that tools generate (Flutter's iOS/Android/desktop runners) are left out,
+and Blade templates count as PHP.
 
 Usage: GITHUB_TOKEN=... python3 trim_3d.py <username> <svg path>
+With a token that can read private repos, they are counted too.
 """
+import collections
 import datetime as dt
 import json
 import os
@@ -14,88 +20,111 @@ import xml.etree.ElementTree as ET
 SVG_NS = "http://www.w3.org/2000/svg"
 ET.register_namespace("", SVG_NS)
 
-QUERY = """query($login: String!) { user(login: $login) { contributionsCollection {
-  contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }
-} } }"""
+QUERY = """query($login: String!, $cursor: String) { user(login: $login) {
+  repositories(first: 100, after: $cursor, isFork: false,
+               ownerAffiliations: [OWNER, COLLABORATOR, ORGANIZATION_MEMBER],
+               orderBy: {field: PUSHED_AT, direction: DESC}) {
+    pageInfo { hasNextPage endCursor }
+    nodes { pushedAt languages(first: 20, orderBy: {field: SIZE, direction: DESC}) {
+      edges { size node { name color } } } }
+  } } }"""
+
+SKIP = {
+    "HTML", "CSS", "SCSS", "Sass", "Less", "Makefile", "Dockerfile", "Procfile", "Batchfile",
+    "Shell", "PowerShell", "Jupyter Notebook", "Cython", "C", "C++", "CMake", "Swift", "Kotlin",
+    "Objective-C", "Mako", "Jinja", "Smarty", "Twig", "Handlebars", "EJS", "Vim Script",
+    "Vim Snippet", "Lua", "Nix", "HCL", "Roff", "TeX",
+}
+MERGE = {"Blade": "PHP"}
+TOP = 6
 
 
-def fetch_days(login, token):
+def gql(token, variables):
     req = urllib.request.Request(
         "https://api.github.com/graphql",
-        data=json.dumps({"query": QUERY, "variables": {"login": login}}).encode(),
+        data=json.dumps({"query": QUERY, "variables": variables}).encode(),
         headers={"Authorization": f"bearer {token}", "Content-Type": "application/json"},
     )
     with urllib.request.urlopen(req, timeout=30) as r:
         data = json.load(r)
-    cal = data["data"]["user"]["contributionsCollection"]["contributionCalendar"]
-    days = [(dt.date.fromisoformat(d["date"]), d["contributionCount"])
-            for w in cal["weeks"] for d in w["contributionDays"]]
-    return cal["totalContributions"], days
+    if "errors" in data:
+        raise SystemExit(f"GraphQL error: {data['errors']}")
+    return data["data"]["user"]["repositories"]
 
 
-def summarise(total, days):
-    active = sum(1 for _, c in days if c > 0)
-    longest = run = 0
-    for _, c in days:
-        run = run + 1 if c > 0 else 0
-        longest = max(longest, run)
-    current = 0
-    tail = days[:-1] if days and days[-1][1] == 0 else days  # today may not have started
-    for _, c in reversed(tail):
-        if c == 0:
+def languages(login, token):
+    since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=365)).isoformat()
+    share, colour, repos, cursor = collections.Counter(), {}, 0, None
+    while True:
+        page = gql(token, {"login": login, "cursor": cursor})
+        for repo in page["nodes"]:
+            if repo["pushedAt"] < since:
+                page["pageInfo"]["hasNextPage"] = False
+                break
+            sizes = collections.Counter()
+            for e in repo["languages"]["edges"]:
+                name = MERGE.get(e["node"]["name"], e["node"]["name"])
+                if name in SKIP:
+                    continue
+                sizes[name] += e["size"]
+                colour.setdefault(name, e["node"]["color"] or "#8b949e")
+            total = sum(sizes.values())
+            if not total:
+                continue
+            repos += 1
+            for name, size in sizes.items():
+                share[name] += size / total
+        if not page["pageInfo"]["hasNextPage"]:
             break
-        current += 1
-    busiest_day, busiest = max(days, key=lambda d: d[1])
-    by_weekday = [0] * 7
-    for d, c in days:
-        by_weekday[d.weekday()] += c
-    weekday = dt.date(2024, 1, 1 + by_weekday.index(max(by_weekday))).strftime("%A")  # 2024-01-01 is a Monday
-    return {
-        "total": total, "active": active, "span": len(days), "longest": longest,
-        "current": current, "busiest_day": busiest_day, "busiest": busiest,
-        "weekday": weekday, "first": days[0][0], "last": days[-1][0],
-    }
+        cursor = page["pageInfo"]["endCursor"]
+    whole = sum(share.values()) or 1
+    top = [(n, 100 * v / whole, colour[n]) for n, v in share.most_common(TOP)]
+    other = 100 - sum(p for _, p, _ in top)
+    if other >= 0.5:
+        top.append(("Other", other, "#8b949e"))
+    return top, repos
+
+
+def el(parent, tag, **attrs):
+    return ET.SubElement(parent, f"{{{SVG_NS}}}{tag}", {k.replace("_", "-"): str(v) for k, v in attrs.items()})
 
 
 def text(parent, x, y, s, cls, size, weight="400", anchor="start"):
-    t = ET.SubElement(parent, f"{{{SVG_NS}}}text", {
-        "x": str(x), "y": str(y), "class": cls, "font-size": f"{size}px",
-        "font-weight": weight, "text-anchor": anchor})
+    t = el(parent, "text", x=x, y=y, font_size=f"{size}px", font_weight=weight, text_anchor=anchor)
+    t.set("class", cls)
     t.text = s
     return t
 
 
-def rewrite(svg_path, s):
+def rewrite(svg_path, langs):
     tree = ET.parse(svg_path)
     root = tree.getroot()
     groups = [c for c in root if c.tag == f"{{{SVG_NS}}}g"]
     for g in groups[1:]:  # first <g> is the city; the rest are radar, pie and footer
         root.remove(g)
 
-    fmt = lambda d: d.strftime("%b %-d, %Y")
-    # top right: the headline
-    top = ET.SubElement(root, f"{{{SVG_NS}}}g")
-    text(top, 1240, 120, f"{s['total']:,}", "fill-strong", 88, "700", "end")
-    text(top, 1240, 162, "contributions in the last 12 months", "fill-fg", 26, "500", "end")
-    text(top, 1240, 196, f"{fmt(s['first'])} – {fmt(s['last'])}", "fill-weak", 18, "400", "end")
-    text(top, 1240, 250, "Sri Lanka · UTC+5:30 · open to collaborate", "fill-fg", 20, "500", "end")
+    # top right: heading and one stacked bar
+    top = el(root, "g")
+    text(top, 1240, 110, "What I code in", "fill-fg", 44, "700", "end")
+    text(top, 1240, 146, "last 12 months", "fill-weak", 20, "400", "end")
+    x, width, y = 1240 - 520, 520, 176
+    clip = el(top, "clipPath", id="lang-bar")
+    el(clip, "rect", x=x, y=y, width=width, height=18, rx=9)
+    bar = el(top, "g", clip_path="url(#lang-bar)")
+    for _, pct, colour in langs:
+        w = width * pct / 100
+        el(bar, "rect", x=f"{x:.1f}", y=y, width=f"{w + 0.5:.1f}", height=18, fill=colour)
+        x += w
 
-    # bottom left: consistency
-    low = ET.SubElement(root, f"{{{SVG_NS}}}g")
-    rows = [
-        (f"{s['active']} of {s['span']} days", "active days"),
-        (f"{s['longest']} days", "longest streak"),
-        (f"{s['current']} days", "current streak"),
-        (f"{s['busiest']} on {s['busiest_day'].strftime('%b %-d')}", "busiest day"),
-        (f"{s['weekday']}s", "most active weekday"),
-    ]
-    y = 610
-    for value, label in rows:
-        text(low, 60, y, value, "fill-strong", 30, "700")
-        text(low, 60, y + 26, label, "fill-weak", 20)
-        y += 64 if label != "most active weekday" else 0
+    # bottom left: the list
+    low = el(root, "g")
+    y = 600
+    for name, pct, colour in langs:
+        el(low, "circle", cx=72, cy=y - 10, r=11, fill=colour)
+        text(low, 96, y, name, "fill-fg", 28, "600")
+        text(low, 380, y, f"{pct:.0f}%", "fill-strong", 28, "700", "end")
+        y += 46
 
-    # crop the empty strip under the last row
     root.set("height", "940")
     root.set("viewBox", "0 0 1280 940")
     for r in root:
@@ -106,7 +135,6 @@ def rewrite(svg_path, s):
 
 if __name__ == "__main__":
     login, path = sys.argv[1], sys.argv[2]
-    total, days = fetch_days(login, os.environ["GITHUB_TOKEN"])
-    s = summarise(total, days)
-    print(json.dumps({k: str(v) for k, v in s.items()}))
-    rewrite(path, s)
+    langs, repos = languages(login, os.environ["GITHUB_TOKEN"])
+    print(json.dumps({"repos": repos, "languages": [(n, round(p, 1)) for n, p, _ in langs]}))
+    rewrite(path, langs)

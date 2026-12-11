@@ -40,10 +40,10 @@ Cards in profile/ and profile-3d-contrib/ are redrawn daily by .github/workflows
   <img src="profile/stats.svg" width="60%" alt="GitHub stats: commits, pull requests, issues"/>
 </p>
 
-### 🏙️ My last 12 months on GitHub
+### 🏙️ My last 12 months on GitHub and what I code in
 
 <p align="center">
-  <img src="profile-3d-contrib/profile-3d.svg" width="100%" alt="3D contribution calendar with streaks and active days"/>
+  <img src="profile-3d-contrib/profile-3d.svg" width="100%" alt="3D contribution calendar and the languages I code in"/>
 </p>
 
 <br/>

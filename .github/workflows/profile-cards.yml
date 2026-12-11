@@ -22,8 +22,8 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       # Optional secret STATS_TOKEN: a fine-grained, read-only token
-      # (Contents: read, Metadata: read) so the stats card counts private
-      # repos. Only this step receives it. Without it: public data only.
+      # (Contents: read, Metadata: read) so the stats card and the language
+      # list count private repos. Only these two steps receive it.
       - name: Stats card
         uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
         with:
@@ -42,10 +42,12 @@ jobs:
           SETTING_JSON: .github/profile-3d-settings.json
 
       # Keep the 3D city; swap the radar, language pie and stars line for
-      # streaks, active days, busiest day and time zone.
-      - name: Trim 3D calendar
+      # the languages of the repos pushed to in the last 12 months.
+      # Our own script (no third-party code) gets the read-only STATS_TOKEN
+      # so private repos count too; without it, public repos only.
+      - name: 3D calendar with languages
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
         run: python3 .github/scripts/trim_3d.py "${{ github.repository_owner }}" profile-3d-contrib/profile-3d.svg
 
       - name: Commit cards
