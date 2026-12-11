@@ -37,14 +37,13 @@ Cards in profile/ and profile-3d-contrib/ are redrawn daily by .github/workflows
 ### 📊 What I've been coding
 
 <p align="center">
-  <img src="profile/stats.svg" width="49%" alt="GitHub stats: commits, pull requests, issues"/>
-  <img src="profile/top-langs.svg" width="49%" alt="Most used languages"/>
+  <img src="profile/stats.svg" width="60%" alt="GitHub stats: commits, pull requests, issues"/>
 </p>
 
 ### 🏙️ My last 12 months on GitHub
 
 <p align="center">
-  <img src="profile-3d-contrib/profile-3d.svg" width="100%" alt="3D contribution calendar"/>
+  <img src="profile-3d-contrib/profile-3d.svg" width="100%" alt="3D contribution calendar with streaks and active days"/>
 </p>
 
 <br/>
